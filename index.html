@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Participantes</title>
+  <style>
+    :root { --bg:#f5f7fb; --card:#fff; --text:#1f2937; --muted:#6b7280; --accent:#2563eb; --border:#e5e7eb; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Arial, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    main { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+    h1,h2 { line-height:1.2; margin-top:0; }
+    h1 { margin-bottom:8px; }
+    p.lead { color:var(--muted); margin-top:0; }
+    code, pre { background:#0f172a; color:#e5e7eb; border-radius:8px; }
+    code { padding:2px 6px; }
+    pre { padding:16px; overflow:auto; }
+    ul { padding-left:20px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:24px 0; }
+    .item { border:1px solid var(--border); border-radius:10px; padding:16px; background:#fafafa; }
+    .tag { display:inline-block; font-size:12px; padding:4px 10px; border-radius:999px; background:#dbeafe; color:#1d4ed8; margin-bottom:12px; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="card">
+      <span class="tag">Java • Console • GitHub Pages</span>
+      <h1>Cadastro de Participantes</h1>
+      <p class="lead">Projeto Java de console para cadastro, busca, remoção e listagem de participantes, utilizando <code>HashSet</code> e <code>TreeSet</code>.</p>
+
+      <div class="grid">
+        <div class="item"><strong>Cadastrar</strong><br>Adiciona participantes com validação de duplicidade.</div>
+        <div class="item"><strong>Buscar</strong><br>Verifica se um participante está cadastrado.</div>
+        <div class="item"><strong>Remover</strong><br>Remove o participante dos dois conjuntos.</div>
+        <div class="item"><strong>Listar</strong><br>Exibe participantes no HashSet e no TreeSet.</div>
+      </div>
+
+      <h2>Estrutura</h2>
+      <pre><code>Cadastrofuncionario/
+├── src/
+│   └── CadastroParticipantes.java
+├── bin/
+├── index.html
+└── README.md (opcional)</code></pre>
+
+      <h2>Como executar</h2>
+      <pre><code>javac -d bin src/CadastroParticipantes.java
+java -cp bin CadastroParticipantes</code></pre>
+
+      <h2>Código-fonte</h2>
+      <p>O código principal está em <a href="./src/CadastroParticipantes.java">src/CadastroParticipantes.java</a>.</p>
+    </div>
+  </main>
+</body>
+</html>
