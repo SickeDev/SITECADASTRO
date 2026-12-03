@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estruturas de Dados em Java — HashSet vs TreeSet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ide: {
+              bg: '#0d1117',
+              panel: '#161b22',
+              border: '#30363d',
+              hover: '#21262d',
+              accent: '#58a6ff',
+              green: '#3fb950',
+              amber: '#d29922',
+              red: '#f85149',
+              purple: '#bc8cff',
+              text: '#c9d1d9',
+              muted: '#8b949e'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for terminal and code viewer */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1117;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #484f58;
+    }
+    .code-line:hover {
+      background-color: rgba(56, 139, 253, 0.08);
+    }
+  </style>
+</head>
+<body class="bg-ide-bg text-ide-text font-sans antialiased selection:bg-ide-accent/30 selection:text-white">
+
+  <!-- Barra de Navegação Fixa -->
+  <header class="sticky top-0 z-50 bg-ide-bg/90 backdrop-blur-md border-b border-ide-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-ide-panel border border-ide-border flex items-center justify-center font-mono font-bold text-ide-accent shrink-0">
+          Set
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-semibold text-white truncate">
+            Cadastro de Participantes • <span class="text-ide-accent font-mono">HashSet</span> &amp; <span class="text-ide-green font-mono">TreeSet</span>
+          </h1>
+          <p class="text-xs text-ide-muted hidden sm:block">Estruturas de Dados • Interface Set (Java Collections)</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium shrink-0">
+        <a href="#simulador" class="px-3 py-2 rounded-lg text-ide-text hover:text-white hover:bg-ide-hover transition-colors">
+          1. Simulador
+        </a>
+        <a href="#comparativo" class="px-3 py-2 rounded-lg text-ide-text hover:text-white hover:bg-ide-hover transition-colors">
+          2. Comparativo
+        </a>
+        <a href="#codigo-fonte" class="px-3 py-2 rounded-lg text-ide-text hover:text-white hover:bg-ide-hover transition-colors">
+          3. Código Java
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+    <!-- ===================================================================== -->
+    <!-- SEÇÃO 1: SIMULADOR INTERATIVO AO VIVO                                 -->
+    <!-- ===================================================================== -->
+    <section id="simulador" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ide-border pb-4">
+        <div>
+          <span class="inline-block font-mono text-xs uppercase tracking-wider text-ide-accent bg-ide-accent/10 border border-ide-accent/20 px-2.5 py-1 rounded-md mb-2">
+            01 • Execução em Tempo Real
+          </span>
+          <h2 class="text-2xl font-bold text-white">Simulador do Console Java &amp; Estruturas em Memória</h2>
+          <p class="text-sm text-ide-muted mt-1">
+            Interaja pelo terminal ou pelos botões de ação para observar a normalização de strings e o comportamento interno de cada implementação de <code class="font-mono text-ide-text">Set</code>.
+          </p>
+        </div>
+        <button id="btn-reset-all" type="button" class="self-start sm:self-auto px-4 py-2 rounded-lg bg-ide-panel hover:bg-ide-hover border border-ide-border text-xs font-mono font-medium text-ide-text hover:text-white transition-colors flex items-center gap-2">
+          <span>↺</span> Limpar / Resetar
+        </button>
+      </div>
+
+      <!-- Barra de Teste Obrigatório (Execução Guiada) -->
+      <div class="bg-ide-panel border border-ide-border rounded-xl p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-ide-amber"></span>
+            <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-white">
+              Roteiro de Teste Obrigatório (8 Passos)
+            </h3>
+          </div>
+          <span class="text-xs text-ide-muted">Clique em cada passo em sequência para validar os critérios da atividade</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" id="test-steps-container">
+          <button type="button" data-step="1" onclick="executarPassoTeste(1)" class="test-step-btn text-left p-2.5 rounded-lg bg-ide-bg hover:bg-ide-hover border border-ide-border transition-all flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-mono text-ide-accent font-semibold">Passo 1 • Cadastrar</div>
+              <div class="text-xs font-mono text-white mt-0.5">"Carlos Silva"</div>
+            </div>
+            <span class="step-badge text-[10px] font-mono px-1.5 py-0.5 rounded bg-ide-panel text-ide-muted border border-ide-border">Add</span>
+          </button>
+
+          <button type="button" data-step="2" onclick="executarPassoTeste(2)" class="test-step-btn text-left p-2.5 rounded-lg bg-ide-bg hover:bg-ide-hover border border-ide-border transition-all flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-mono text-ide-accent font-semibold">Passo 2 • Cadastrar</div>
+              <div class="text-xs font-mono text-white mt-0.5">"Ana Souza"</div>
+            </div>
+            <span class="step-badge text-[10px] font-mono px-1.5 py-0.5 rounded bg-ide-panel text-ide-muted border border-ide-border">Add</span>
+          </button>
+
+          <button type="button" data-step="3" onclick="executarPassoTeste(3)" class="test-step-btn text-left p-2.5 rounded-lg bg-ide-bg hover:bg-ide-hover border border-ide-border transition-all flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-mono text-ide-accent font-semibold">Passo 3 • Cadastrar</div>
+              <div class="text-xs font-mono text-white mt-0.5">"Bruno Lima"</div>
+            </div>
+            <span class="step-badge text-[10px] font-mono px-1.5 py-0.5 rounded bg-ide-panel text-ide-muted border border-ide-border">Add</span>
+          </button>
+
+          <button type="button" data-step="4" onclick="executarPassoTeste(4)" class="test-step-btn text-left p-2.5 rounded-lg bg-ide-bg hover:bg-ide-hover border border-ide-border transition-all flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-mono text-ide-amber font-semibold">Passo 4 • Cadastrar</div>
+              <div class="text-xs font-mono text-white mt-0.5">"ANA SOUZA"</div>
+            </div>
+            <span class="step-badge text-[10px] font-mono px-1.5 py-0.5 rounded bg-ide-panel text-ide-muted border border-ide-border">Dup</span>
+          </button>
+
+          <button type="button" data-step="5" onclick="executarPassoTeste(5)" class="test-step-btn text-left p-2.5 rounded-lg bg-ide-bg hover:bg-ide-hover border border-ide-border transition-all flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-mono text-ide-purple font-semibold">Passo 5 • Buscar</div>
+              <div class="text-xs font-mono text-white mt-0.5">"CARLOS SILVA"</div>
+            </div>
+            <span class="step-badge text-[10px] font-mono px-1.5 py-0.5 rounded bg-ide-panel text-ide-muted border border-ide-border">Find</span>
+          </button>
+
+          <button type="button" data-step="6" onclick="executarPassoTeste(6)" class="test-step-btn text-left p-2.5 rounded-lg bg-ide-bg hover:bg-ide-hover border border-ide-border transition-all flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-mono text-ide-red font-semibold">Passo 6 • Remover</div>
+              <div class="text-xs font-mono text-white mt-0.5">"bruno lima"</div>
+            </div>
+            <span class="step-badge text-[10px] font-mono px-1.5 py-0.5 rounded bg-ide-panel text-ide-muted border border-ide-border">Del</span>
+          </button>
+
+          <button type="button" data-step="7" onclick="executarPassoTeste(7)" class="test-step-btn text-left p-2.5 rounded-lg bg-ide-bg hover:bg-ide-hover border border-ide-border transition-all flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-mono text-ide-green font-semibold">Passo 7 • Quantidade</div>
+              <div class="text-xs font-mono text-white mt-0.5">Opção 5 (size = 2)</div>
+            </div>
+            <span class="step-badge text-[10px] font-mono px-1.5 py-0.5 rounded bg-ide-panel text-ide-muted border border-ide-border">Size</span>
+          </button>
+
+          <button type="button" data-step="8" onclick="executarPassoTeste(8)" class="test-step-btn text-left p-2.5 rounded-lg bg-ide-bg hover:bg-ide-hover border border-ide-border transition-all flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-mono text-ide-green font-semibold">Passo 8 • Listar</div>
+              <div class="text-xs font-mono text-white mt-0.5">Opção 4 (ana &lt; carlos)</div>
+            </div>
+            <span class="step-badge text-[10px] font-mono px-1.5 py-0.5 rounded bg-ide-panel text-ide-muted border border-ide-border">List</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid Principal do Simulador: Console à Esquerda + Estruturas à Direita -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUNA ESQUERDA: CONSOLE JAVA INTERATIVO -->
+        <div class="lg:col-span-7 bg-ide-panel border border-ide-border rounded-xl overflow-hidden flex flex-col shadow-lg">
+          <!-- Barra de Título do Terminal -->
+          <div class="bg-[#1c2128] px-4 py-2.5 border-b border-ide-border flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-[#ff5f56]"></span>
+              <span class="w-3 h-3 rounded-full bg-[#ffbd2e]"></span>
+              <span class="w-3 h-3 rounded-full bg-[#27c93f]"></span>
+              <span class="ml-2 font-mono text-xs text-ide-muted">java CadastroParticipantes</span>
+            </div>
+            <span id="console-status-badge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-ide-green/15 text-ide-green border border-ide-green/30">
+              ● Em execução
+            </span>
+          </div>
+
+          <!-- Atalhos Clicáveis do Menu -->
+          <div class="p-3 bg-ide-bg/60 border-b border-ide-border">
+            <div class="text-[11px] font-mono text-ide-muted mb-2">Atalhos do Menu (ou digite o número no terminal abaixo):</div>
+            <div class="flex flex-wrap gap-1.5" id="menu-quick-buttons">
+              <button type="button" onclick="selecionarOpcaoMenu(1)" class="px-2.5 py-1.5 rounded-md bg-ide-panel hover:bg-ide-hover border border-ide-border text-xs font-mono text-ide-text hover:text-white transition-colors">
+                <span class="text-ide-accent font-bold">1</span> - Cadastrar
+              </button>
+              <button type="button" onclick="selecionarOpcaoMenu(2)" class="px-2.5 py-1.5 rounded-md bg-ide-panel hover:bg-ide-hover border border-ide-border text-xs font-mono text-ide-text hover:text-white transition-colors">
+                <span class="text-ide-purple font-bold">2</span> - Buscar
+              </button>
+              <button type="button" onclick="selecionarOpcaoMenu(3)" class="px-2.5 py-1.5 rounded-md bg-ide-panel hover:bg-ide-hover border border-ide-border text-xs font-mono text-ide-text hover:text-white transition-colors">
+                <span class="text-ide-red font-bold">3</span> - Remover
+              </button>
+              <button type="button" onclick="selecionarOpcaoMenu(4)" class="px-2.5 py-1.5 rounded-md bg-ide-panel hover:bg-ide-hover border border-ide-border text-xs font-mono text-ide-text hover:text-white transition-colors">
+                <span class="text-ide-green font-bold">4</span> - Listar
+              </button>
+              <button type="button" onclick="selecionarOpcaoMenu(5)" class="px-2.5 py-1.5 rounded-md bg-ide-panel hover:bg-ide-hover border border-ide-border text-xs font-mono text-ide-text hover:text-white transition-colors">
+                <span class="text-ide-amber font-bold">5</span> - Quantidade
+              </button>
+              <button type="button" onclick="selecionarOpcaoMenu(0)" class="px-2.5 py-1.5 rounded-md bg-ide-panel hover:bg-ide-hover border border-ide-border text-xs font-mono text-ide-muted hover:text-ide-red transition-colors">
+                <span class="font-bold">0</span> - Sair
+              </button>
+            </div>
+          </div>
+
+          <!-- Área de Saída do Console -->
+          <div id="console-output" class="p-4 font-mono text-xs sm:text-[13px] leading-relaxed h-[360px] overflow-y-auto bg-[#090c10] space-y-1">
+            <!-- Preenchido via JS -->
+          </div>
+
+          <!-- Indicador de Normalização em Tempo Real -->
+          <div class="px-4 py-2 bg-[#131820] border-t border-ide-border flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <div class="flex items-center gap-2 text-ide-muted">
+              <span class="text-ide-accent">normalizarNome():</span>
+              <span id="norm-raw" class="text-ide-text italic">"..."</span>
+              <span>→</span>
+              <span id="norm-clean" class="text-ide-green font-semibold">"..."</span>
+            </div>
+            <span class="text-[11px] text-ide-muted">trim() + toLowerCase(Locale.ROOT)</span>
+          </div>
+
+          <!-- Input do Terminal -->
+          <form id="terminal-form" class="p-3 bg-ide-panel border-t border-ide-border flex items-center gap-2">
+            <span id="terminal-prompt-label" class="font-mono text-xs font-semibold text-ide-accent shrink-0">
+              Opção [0-5]:
+            </span>
+            <input
+              id="terminal-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Digite a opção (ex: 1) e pressione Enter..."
+              class="flex-1 bg-ide-bg border border-ide-border focus:border-ide-accent focus:outline-none rounded-lg px-3 py-2 font-mono text-xs sm:text-sm text-white placeholder-ide-muted/60"
+            />
+            <button
+              id="terminal-submit-btn"
+              type="submit"
+              class="px-4 py-2 rounded-lg bg-ide-accent hover:bg-ide-accent/90 text-[#0d1117] font-mono text-xs font-bold transition-colors shrink-0"
+            >
+              Enviar ↵
+            </button>
+          </form>
+
+          <!-- Banner de Reinício quando Opção 0 (Sair) é acionada -->
+          <div id="restart-banner" class="hidden p-3 bg-ide-red/10 border-t border-ide-red/30 flex items-center justify-between gap-3">
+            <span class="font-mono text-xs text-ide-red">Processo finalizado (exit code 0).</span>
+            <button type="button" onclick="reiniciarSessao()" class="px-3 py-1.5 rounded-lg bg-ide-green text-[#0d1117] font-mono text-xs font-bold hover:opacity-90 transition-opacity">
+              ▶ Reiniciar Programa
+            </button>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: VISUALIZAÇÃO LADO A LADO DAS ESTRUTURAS -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <!-- Card 1: HashSet -->
+          <div class="bg-ide-panel border border-ide-border rounded-xl p-4 shadow-lg">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-ide-border">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-ide-accent"></span>
+                  <h3 class="font-mono text-sm font-bold text-white">HashSet&lt;String&gt;</h3>
+                </div>
+                <p class="font-mono text-xs text-ide-muted mt-0.5">participantesHash • Ordem de dispersão (Hash Table)</p>
+              </div>
+              <div class="text-right">
+                <span class="font-mono text-xs text-ide-muted block">size()</span>
+                <span id="hash-size" class="font-mono text-lg font-bold text-ide-accent">0</span>
+              </div>
+            </div>
+
+            <div id="hash-list-container" class="mt-3 min-h-[130px] max-h-[190px] overflow-y-auto space-y-1.5">
+              <div class="text-xs font-mono text-ide-muted italic py-8 text-center">
+                (Conjunto vazio)
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-ide-border/60 flex items-center justify-between text-[11px] font-mono text-ide-muted">
+              <span>Busca/Inserção: <strong class="text-ide-accent">O(1)</strong></span>
+              <span>Ordem: <strong class="text-ide-amber">Não garantida</strong></span>
+            </div>
+          </div>
+
+          <!-- Card 2: TreeSet -->
+          <div class="bg-ide-panel border border-ide-border rounded-xl p-4 shadow-lg">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-ide-border">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-ide-green"></span>
+                  <h3 class="font-mono text-sm font-bold text-white">TreeSet&lt;String&gt;</h3>
+                </div>
+                <p class="font-mono text-xs text-ide-muted mt-0.5">participantesTree • Ordem natural / alfabética (Red-Black Tree)</p>
+              </div>
+              <div class="text-right">
+                <span class="font-mono text-xs text-ide-muted block">size()</span>
+                <span id="tree-size" class="font-mono text-lg font-bold text-ide-green">0</span>
+              </div>
+            </div>
+
+            <div id="tree-list-container" class="mt-3 min-h-[130px] max-h-[190px] overflow-y-auto space-y-1.5">
+              <div class="text-xs font-mono text-ide-muted italic py-8 text-center">
+                (Conjunto vazio)
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-ide-border/60 flex items-center justify-between text-[11px] font-mono text-ide-muted">
+              <span>Busca/Inserção: <strong class="text-ide-green">O(log n)</strong></span>
+              <span>Ordem: <strong class="text-ide-green">Alfabética (A → Z)</strong></span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEÇÃO 2: COMPARATIVO TÉCNICO: HASHSET VS TREESET                      -->
+    <!-- ===================================================================== -->
+    <section id="comparativo" class="scroll-mt-24 space-y-6">
+      <div class="border-b border-ide-border pb-4">
+        <span class="inline-block font-mono text-xs uppercase tracking-wider text-ide-green bg-ide-green/10 border border-ide-green/20 px-2.5 py-1 rounded-md mb-2">
+          02 • Análise Estrutural
+        </span>
+        <h2 class="text-2xl font-bold text-white">Comparativo Técnico: HashSet vs TreeSet</h2>
+        <p class="text-sm text-ide-muted mt-1">
+          Ambas implementam a interface <code class="font-mono text-ide-text">java.util.Set</code> e garantem unicidade de elementos, mas divergem na organização interna e no custo computacional.
+        </p>
+      </div>
+
+      <div class="bg-ide-panel border border-ide-border rounded-xl overflow-hidden shadow-lg">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#1c2128] border-b border-ide-border font-mono text-xs uppercase tracking-wider text-ide-muted">
+                <th class="py-3.5 px-4 w-1/5">Critério</th>
+                <th class="py-3.5 px-4 w-2/5 text-ide-accent">HashSet&lt;E&gt;</th>
+                <th class="py-3.5 px-4 w-2/5 text-ide-green">TreeSet&lt;E&gt;</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ide-border text-sm">
+              <tr class="hover:bg-ide-hover/40 transition-colors">
+                <td class="py-3.5 px-4 font-semibold text-white">Estrutura Interna</td>
+                <td class="py-3.5 px-4">
+                  <span class="font-mono text-xs bg-ide-bg px-2 py-0.5 rounded border border-ide-border text-ide-accent">Hash Table</span>
+                  <p class="text-xs text-ide-muted mt-1">Apoiado internamente por um <code class="font-mono">HashMap</code>, distribuindo elementos em buckets via <code class="font-mono">hashCode()</code>.</p>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-mono text-xs bg-ide-bg px-2 py-0.5 rounded border border-ide-border text-ide-green">Red-Black Tree</span>
+                  <p class="text-xs text-ide-muted mt-1">Apoiado internamente por um <code class="font-mono">TreeMap</code> (árvore binária de busca auto-balanceada).</p>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-ide-hover/40 transition-colors">
+                <td class="py-3.5 px-4 font-semibold text-white">Ordenação</td>
+                <td class="py-3.5 px-4">
+                  <strong class="text-ide-amber">Sem garantia de ordem</strong>
+                  <p class="text-xs text-ide-muted mt-1">A ordem de iteração depende do cálculo de hash e da capacidade atual da tabela.</p>
+                </td>
+                <td class="py-3.5 px-4">
+                  <strong class="text-ide-green">Ordem natural / alfabética</strong>
+                  <p class="text-xs text-ide-muted mt-1">Mantém os elementos sempre ordenados via <code class="font-mono">Comparable</code> (ou <code class="font-mono">Comparator</code>).</p>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-ide-hover/40 transition-colors">
+                <td class="py-3.5 px-4 font-semibold text-white">Complexidade de Tempo</td>
+                <td class="py-3.5 px-4 font-mono text-xs">
+                  <div class="text-ide-accent font-bold text-sm">O(1) <span class="font-sans font-normal text-xs text-ide-muted">(tempo constante médio)</span></div>
+                  <p class="font-sans text-xs text-ide-muted mt-1">Para operações básicas: <code class="font-mono">add()</code>, <code class="font-mono">contains()</code>, <code class="font-mono">remove()</code> e <code class="font-mono">size()</code>.</p>
+                </td>
+                <td class="py-3.5 px-4 font-mono text-xs">
+                  <div class="text-ide-green font-bold text-sm">O(log n) <span class="font-sans font-normal text-xs text-ide-muted">(tempo logarítmico)</span></div>
+                  <p class="font-sans text-xs text-ide-muted mt-1">Exige comparações e eventuais rotações na árvore a cada inserção ou remoção.</p>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-ide-hover/40 transition-colors">
+                <td class="py-3.5 px-4 font-semibold text-white">Duplicatas</td>
+                <td class="py-3.5 px-4">
+                  <span class="text-white font-medium">Não permite</span>
+                  <p class="text-xs text-ide-muted mt-1">Verifica igualdade usando <code class="font-mono">hashCode()</code> e <code class="font-mono">equals()</code>. Retorna <code class="font-mono">false</code> no <code class="font-mono">add()</code>.</p>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="text-white font-medium">Não permite</span>
+                  <p class="text-xs text-ide-muted mt-1">Verifica igualdade quando <code class="font-mono">compareTo() == 0</code>. Retorna <code class="font-mono">false</code> no <code class="font-mono">add()</code>.</p>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-ide-hover/40 transition-colors">
+                <td class="py-3.5 px-4 font-semibold text-white">Quando Usar</td>
+                <td class="py-3.5 px-4 text-xs leading-relaxed text-ide-text">
+                  Quando o foco é <strong>máxima velocidade</strong> para verificar existência (<code class="font-mono">contains</code>) ou deduplicar grandes volumes de dados sem necessidade de ordenação.
+                </td>
+                <td class="py-3.5 px-4 text-xs leading-relaxed text-ide-text">
+                  Quando os dados precisam ser exibidos ou percorridos <strong>sempre ordenados</strong> (ex.: listagens alfabéticas, rankings ou consultas por intervalo).
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEÇÃO 3: CÓDIGO-FONTE COMPLETO (CadastroParticipantes.java)           -->
+    <!-- ===================================================================== -->
+    <section id="codigo-fonte" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ide-border pb-4">
+        <div>
+          <span class="inline-block font-mono text-xs uppercase tracking-wider text-ide-purple bg-ide-purple/10 border border-ide-purple/20 px-2.5 py-1 rounded-md mb-2">
+            03 • Implementação Java
+          </span>
+          <h2 class="text-2xl font-bold text-white">Código-Fonte Completo (<span class="font-mono text-ide-accent">CadastroParticipantes.java</span>)</h2>
+          <p class="text-sm text-ide-muted mt-1">
+            Classe única com método <code class="font-mono text-ide-text">main</code>, sem expressões lambda, utilizando <code class="font-mono text-ide-text">Locale.ROOT</code> e laços <code class="font-mono text-ide-text">for-each</code>.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="copy-feedback" class="hidden font-mono text-xs text-ide-green">✓ Copiado para a área de transferência!</span>
+          <button id="btn-copy-code" type="button" onclick="copiarCodigoJava()" class="px-4 py-2.5 rounded-lg bg-ide-accent hover:bg-ide-accent/90 text-[#0d1117] font-mono text-xs font-bold transition-colors flex items-center gap-2 shadow">
+            <span>⧉</span> Copiar Código Java
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-[#090c10] border border-ide-border rounded-xl overflow-hidden shadow-lg">
+        <div class="bg-[#1c2128] px-4 py-2.5 border-b border-ide-border flex items-center justify-between text-xs font-mono text-ide-muted">
+          <span>CadastroParticipantes.java • UTF-8</span>
+          <span>JDK 11+ • Sem Lambdas</span>
+        </div>
+
+        <div class="overflow-x-auto py-3 font-mono text-xs sm:text-[13px] leading-6" id="java-code-display">
+          <!-- Renderizado com numeração de linhas e syntax highlighting via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-ide-border mt-16 py-6 text-center text-xs font-mono text-ide-muted">
+    Estruturas de Dados em Java • Interface Set (HashSet &amp; TreeSet) • CadastroParticipantes.java
+  </footer>
+
+  <script>
+    // =========================================================================
+    // CÓDIGO JAVA EXATO (PARA EXIBIÇÃO E CÓPIA)
+    // =========================================================================
+    const JAVA_SOURCE_CODE = `import java.util.HashSet;
+import java.util.Locale;
+import java.util.Scanner;
+import java.util.TreeSet;
+
+public class CadastroParticipantes {
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        HashSet<String> participantesHash = new HashSet<>();
+        TreeSet<String> participantesTree = new TreeSet<>();
+
+        int opcao = -1;
+
+        while (opcao != 0) {
+            System.out.println("\\n=== CADASTRO DE PARTICIPANTES ===");
+            System.out.println("1 - Cadastrar participante");
+            System.out.println("2 - Buscar participante");
+            System.out.println("3 - Remover participante");
+            System.out.println("4 - Listar participantes");
+            System.out.println("5 - Mostrar quantidade de participantes");
+            System.out.println("0 - Sair");
+            System.out.print("Escolha uma opção: ");
+
+            String entradaOpcao = scanner.nextLine().trim();
+
+            try {
+                opcao = Integer.parseInt(entradaOpcao);
+            } catch (NumberFormatException e) {
+                System.out.println("Opção inválida! Digite apenas um número de 0 a 5.");
+                continue;
+            }
+
+            switch (opcao) {
+                case 1:
+                    System.out.print("Digite o nome do participante para cadastrar: ");
+                    String nomeCadastro = normalizarNome(scanner.nextLine());
+
+                    if (nomeCadastro.isEmpty()) {
+                        System.out.println("Nome inválido! Não é permitido cadastrar nome vazio.");
+                    } else if (participantesHash.add(nomeCadastro)) {
+                        participantesTree.add(nomeCadastro);
+                        System.out.println("Nome adicionado!");
+                    } else {
+                        System.out.println("Duplicata; não adicionar. O participante já está cadastrado.");
+                    }
+                    break;
+
+                case 2:
+                    System.out.print("Digite o nome do participante para buscar: ");
+                    String nomeBusca = normalizarNome(scanner.nextLine());
+
+                    if (nomeBusca.isEmpty()) {
+                        System.out.println("Nome inválido! Digite um nome válido para buscar.");
+                    } else if (participantesHash.contains(nomeBusca) && participantesTree.contains(nomeBusca)) {
+                        System.out.println("Encontrado!");
+                    } else {
+                        System.out.println("Não encontrado.");
+                    }
+                    break;
+
+                case 3:
+                    System.out.print("Digite o nome do participante para remover: ");
+                    String nomeRemocao = normalizarNome(scanner.nextLine());
+
+                    if (nomeRemocao.isEmpty()) {
+                        System.out.println("Nome inválido! Digite um nome válido para remover.");
+                    } else {
+                        boolean removeuHash = participantesHash.remove(nomeRemocao);
+                        boolean removeuTree = participantesTree.remove(nomeRemocao);
+
+                        if (removeuHash && removeuTree) {
+                            System.out.println("Removido dos dois conjuntos!");
+                        } else {
+                            System.out.println("Participante não encontrado.");
+                        }
+                    }
+                    break;
+
+                case 4:
+                    System.out.println("\\n--- Lista no HashSet (sem garantia de ordem) ---");
+                    if (participantesHash.isEmpty()) {
+                        System.out.println("(Nenhum participante cadastrado)");
+                    } else {
+                        for (String nome : participantesHash) {
+                            System.out.println("- " + nome);
+                        }
+                    }
+
+                    System.out.println("\\n--- Lista no TreeSet (ordem alfabética) ---");
+                    if (participantesTree.isEmpty()) {
+                        System.out.println("(Nenhum participante cadastrado)");
+                    } else {
+                        for (String nome : participantesTree) {
+                            System.out.println("- " + nome);
+                        }
+                    }
+                    break;
+
+                case 5:
+                    System.out.println("Quantidade no HashSet: " + participantesHash.size());
+                    System.out.println("Quantidade no TreeSet: " + participantesTree.size());
+                    break;
+
+                case 0:
+                    System.out.println("Encerrando o sistema...");
+                    break;
+
+                default:
+                    System.out.println("Opção inexistente! Escolha entre 0 e 5.");
+                    break;
+            }
+        }
+
+        scanner.close();
+    }
+
+    private static String normalizarNome(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        return texto.trim().toLowerCase(Locale.ROOT);
+    }
+}`;
+
+    // =========================================================================
+    // RENDERIZAÇÃO DO CÓDIGO JAVA COM NUMERAÇÃO E HIGHLIGHTING
+    // =========================================================================
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function highlightJavaLine(line) {
+      let escaped = escapeHtml(line);
+
+      // Strings literais
+      const strings = [];
+      escaped = escaped.replace(/"([^"\\]*(\\.[^"\\]*)*)"/g, (match) => {
+        strings.push(`<span class="text-[#a5d6ff]">${match}</span>`);
+        return `__STR_${strings.length - 1}__`;
+      });
+
+      // Palavras-chave
+      escaped = escaped.replace(
+        /\b(import|public|private|static|void|int|boolean|new|while|try|catch|continue|switch|case|break|default|if|else|for|return|null)\b/g,
+        '<span class="text-[#ff7b72] font-medium">$1</span>'
+      );
+
+      // Tipos e Classes
+      escaped = escaped.replace(
+        /\b(CadastroParticipantes|HashSet|TreeSet|Scanner|String|Integer|NumberFormatException|Locale|System)\b/g,
+        '<span class="text-[#ffa657]">$1</span>'
+      );
+
+      // Métodos
+      escaped = escaped.replace(
+        /\b(main|normalizarNome|println|print|nextLine|trim|parseInt|toLowerCase|isEmpty|add|contains|remove|size|close)\b(?=\()/g,
+        '<span class="text-[#d2a8ff]">$1</span>'
+      );
+
+      // Restaurar strings
+      escaped = escaped.replace(/__STR_(\d+)__/g, (_, idx) => strings[Number(idx)]);
+
+      return escaped;
+    }
+
+    function renderJavaSource() {
+      const container = document.getElementById('java-code-display');
+      const lines = JAVA_SOURCE_CODE.split('\n');
+      container.innerHTML = lines
+        .map((line, index) => {
+          const lineNum = String(index + 1).padStart(3, ' ');
+          const highlighted = highlightJavaLine(line);
+          return `<div class="code-line flex px-4">
+            <span class="select-none text-ide-muted/50 w-10 shrink-0 text-right pr-4">${lineNum}</span>
+            <pre class="whitespace-pre text-ide-text">${highlighted || ' '}</pre>
+          </div>`;
+        })
+        .join('');
+    }
+
+    function copiarCodigoJava() {
+      const textarea = document.createElement('textarea');
+      textarea.value = JAVA_SOURCE_CODE;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        const feedback = document.getElementById('copy-feedback');
+        feedback.classList.remove('hidden');
+        setTimeout(() => feedback.classList.add('hidden'), 2500);
+      } catch (err) {
+        console.error('Erro ao copiar:', err);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // SIMULADOR FIEL DAS ESTRUTURAS JAVA (HashSet & TreeSet)
+    // =========================================================================
+
+    // Simulação fiel do String.hashCode() do Java (31 * h + charCode)
+    function javaStringHashCode(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+      }
+      return h;
+    }
+
+    // Simulação do espalhamento interno do HashMap/HashSet (h ^ (h >>> 16)) & (n - 1)
+    function javaHashBucket(str, capacity = 16) {
+      const h = javaStringHashCode(str);
+      const spread = h ^ (h >>> 16);
+      return spread & (capacity - 1);
+    }
+
+    // Estado da aplicação
+    let participantesSet = new Set(); // Fonte de verdade dos elementos únicos
+    let estadoAguardando = 'MENU';    // 'MENU' | 'CADASTRO' | 'BUSCA' | 'REMOCAO'
+    let programaEncerrado = false;
+
+    const consoleOutput = document.getElementById('console-output');
+    const terminalForm = document.getElementById('terminal-form');
+    const terminalInput = document.getElementById('terminal-input');
+    const terminalPromptLabel = document.getElementById('terminal-prompt-label');
+    const restartBanner = document.getElementById('restart-banner');
+    const consoleStatusBadge = document.getElementById('console-status-badge');
+
+    function normalizarNomeJava(texto) {
+      if (texto === null || texto === undefined) return '';
+      return texto.trim().toLowerCase();
+    }
+
+    function atualizarIndicadorNormalizacao(textoBruto) {
+      const rawEl = document.getElementById('norm-raw');
+      const cleanEl = document.getElementById('norm-clean');
+      const normalizado = normalizarNomeJava(textoBruto);
+      rawEl.textContent = `"${textoBruto}"`;
+      cleanEl.textContent = normalizado === '' ? '"" (vazio)' : `"${normalizado}"`;
+      cleanEl.className = normalizado === ''
+        ? 'text-ide-red font-semibold'
+        : 'text-ide-green font-semibold';
+    }
+
+    function appendConsole(text, colorClass = 'text-ide-text', isBold = false) {
+      const line = document.createElement('div');
+      line.className = `${colorClass} ${isBold ? 'font-semibold' : ''} whitespace-pre-wrap break-words`;
+      line.textContent = text;
+      consoleOutput.appendChild(line);
+      consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+
+    function appendUserEcho(promptText, userValue) {
+      const line = document.createElement('div');
+      line.className = 'whitespace-pre-wrap break-words';
+      line.innerHTML = `<span class="text-ide-muted">${escapeHtml(promptText)}</span><span class="text-white font-semibold bg-ide-hover px-1.5 py-0.5 rounded">${escapeHtml(userValue)}</span>`;
+      consoleOutput.appendChild(line);
+      consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+
+    function imprimirMenuConsole() {
+      appendConsole('\n=== CADASTRO DE PARTICIPANTES ===', 'text-ide-accent', true);
+      appendConsole('1 - Cadastrar participante');
+      appendConsole('2 - Buscar participante');
+      appendConsole('3 - Remover participante');
+      appendConsole('4 - Listar participantes');
+      appendConsole('5 - Mostrar quantidade de participantes');
+      appendConsole('0 - Sair');
+    }
+
+    function definirEstadoPrompt(novoEstado) {
+      estadoAguardando = novoEstado;
+      if (novoEstado === 'MENU') {
+        terminalPromptLabel.textContent = 'Opção [0-5]:';
+        terminalPromptLabel.className = 'font-mono text-xs font-semibold text-ide-accent shrink-0';
+        terminalInput.placeholder = 'Digite a opção (ex: 1) e pressione Enter...';
+      } else if (novoEstado === 'CADASTRO') {
+        terminalPromptLabel.textContent = 'Nome (Cadastrar):';
+        terminalPromptLabel.className = 'font-mono text-xs font-semibold text-ide-green shrink-0';
+        terminalInput.placeholder = 'Digite o nome completo para cadastrar...';
+      } else if (novoEstado === 'BUSCA') {
+        terminalPromptLabel.textContent = 'Nome (Buscar):';
+        terminalPromptLabel.className = 'font-mono text-xs font-semibold text-ide-purple shrink-0';
+        terminalInput.placeholder = 'Digite o nome completo para buscar...';
+      } else if (novoEstado === 'REMOCAO') {
+        terminalPromptLabel.textContent = 'Nome (Remover):';
+        terminalPromptLabel.className = 'font-mono text-xs font-semibold text-ide-red shrink-0';
+        terminalInput.placeholder = 'Digite o nome completo para remover...';
+      }
+    }
+
+    // Obtém lista ordenada por bucket hash (simulando a ordem não-alfabética do HashSet)
+    function obterElementosHashSet() {
+      const arr = Array.from(participantesSet);
+      return arr
+        .map((nome) => ({
+          nome,
+          bucket: javaHashBucket(nome, 16),
+          hash: javaStringHashCode(nome)
+        }))
+        .sort((a, b) => a.bucket - b.bucket);
+    }
+
+    // Obtém lista em ordem natural/alfabética (TreeSet)
+    function obterElementosTreeSet() {
+      return Array.from(participantesSet).sort((a, b) => a.localeCompare(b));
+    }
+
+    function atualizarPaineisEstruturas() {
+      const hashItems = obterElementosHashSet();
+      const treeItems = obterElementosTreeSet();
+
+      document.getElementById('hash-size').textContent = hashItems.length;
+      document.getElementById('tree-size').textContent = treeItems.length;
+
+      const hashContainer = document.getElementById('hash-list-container');
+      const treeContainer = document.getElementById('tree-list-container');
+
+      if (hashItems.length === 0) {
+        hashContainer.innerHTML = `<div class="text-xs font-mono text-ide-muted italic py-8 text-center">(Conjunto vazio)</div>`;
+        treeContainer.innerHTML = `<div class="text-xs font-mono text-ide-muted italic py-8 text-center">(Conjunto vazio)</div>`;
+        return;
+      }
+
+      hashContainer.innerHTML = hashItems
+        .map(
+          (item) => `
+          <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-ide-bg border border-ide-border font-mono text-xs">
+            <span class="text-white font-medium">${escapeHtml(item.nome)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-ide-accent/10 text-ide-accent border border-ide-accent/20" title="hashCode: ${item.hash}">
+              bucket[${item.bucket}]
+            </span>
+          </div>`
+        )
+        .join('');
+
+      treeContainer.innerHTML = treeItems
+        .map(
+          (nome, idx) => `
+          <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-ide-bg border border-ide-border font-mono text-xs">
+            <span class="text-white font-medium">${escapeHtml(nome)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-ide-green/10 text-ide-green border border-ide-green/20">
+              pos #${idx + 1} (A-Z)
+            </span>
+          </div>`
+        )
+        .join('');
+    }
+
+    function processarOpcaoMenu(entradaBruta) {
+      const trimmed = entradaBruta.trim();
+      appendUserEcho('Escolha uma opção: ', entradaBruta);
+
+      if (!/^-?\d+$/.test(trimmed)) {
+        appendConsole('Opção inválida! Digite apenas um número de 0 a 5.', 'text-ide-red');
+        imprimirMenuConsole();
+        return;
+      }
+
+      const opcao = parseInt(trimmed, 10);
+
+      switch (opcao) {
+        case 1:
+          definirEstadoPrompt('CADASTRO');
+          break;
+        case 2:
+          definirEstadoPrompt('BUSCA');
+          break;
+        case 3:
+          definirEstadoPrompt('REMOCAO');
+          break;
+        case 4:
+          executarListagem();
+          imprimirMenuConsole();
+          break;
+        case 5:
+          executarQuantidade();
+          imprimirMenuConsole();
+          break;
+        case 0:
+          appendConsole('Encerrando o sistema...', 'text-ide-amber', true);
+          encerrarSessao();
+          break;
+        default:
+          appendConsole('Opção inexistente! Escolha entre 0 e 5.', 'text-ide-red');
+          imprimirMenuConsole();
+          break;
+      }
+    }
+
+    function executarCadastro(entradaBruta) {
+      appendUserEcho('Digite o nome do participante para cadastrar: ', entradaBruta);
+      atualizarIndicadorNormalizacao(entradaBruta);
+      const nomeCadastro = normalizarNomeJava(entradaBruta);
+
+      if (nomeCadastro.length === 0) {
+        appendConsole('Nome inválido! Não é permitido cadastrar nome vazio.', 'text-ide-red');
+      } else if (!participantesSet.has(nomeCadastro)) {
+        participantesSet.add(nomeCadastro);
+        appendConsole('Nome adicionado!', 'text-ide-green', true);
+      } else {
+        appendConsole('Duplicata; não adicionar. O participante já está cadastrado.', 'text-ide-amber', true);
+      }
+
+      atualizarPaineisEstruturas();
+      definirEstadoPrompt('MENU');
+      imprimirMenuConsole();
+    }
+
+    function executarBusca(entradaBruta) {
+      appendUserEcho('Digite o nome do participante para buscar: ', entradaBruta);
+      atualizarIndicadorNormalizacao(entradaBruta);
+      const nomeBusca = normalizarNomeJava(entradaBruta);
+
+      if (nomeBusca.length === 0) {
+        appendConsole('Nome inválido! Digite um nome válido para buscar.', 'text-ide-red');
+      } else if (participantesSet.has(nomeBusca)) {
+        appendConsole('Encontrado!', 'text-ide-green', true);
+      } else {
+        appendConsole('Não encontrado.', 'text-ide-amber');
+      }
+
+      definirEstadoPrompt('MENU');
+      imprimirMenuConsole();
+    }
+
+    function executarRemocao(entradaBruta) {
+      appendUserEcho('Digite o nome do participante para remover: ', entradaBruta);
+      atualizarIndicadorNormalizacao(entradaBruta);
+      const nomeRemocao = normalizarNomeJava(entradaBruta);
+
+      if (nomeRemocao.length === 0) {
+        appendConsole('Nome inválido! Digite um nome válido para remover.', 'text-ide-red');
+      } else if (participantesSet.has(nomeRemocao)) {
+        participantesSet.delete(nomeRemocao);
+        appendConsole('Removido dos dois conjuntos!', 'text-ide-green', true);
+      } else {
+        appendConsole('Participante não encontrado.', 'text-ide-amber');
+      }
+
+      atualizarPaineisEstruturas();
+      definirEstadoPrompt('MENU');
+      imprimirMenuConsole();
+    }
+
+    function executarListagem() {
+      const hashItems = obterElementosHashSet();
+      const treeItems = obterElementosTreeSet();
+
+      appendConsole('\n--- Lista no HashSet (sem garantia de ordem) ---', 'text-ide-accent', true);
+      if (hashItems.length === 0) {
+        appendConsole('(Nenhum participante cadastrado)', 'text-ide-muted');
+      } else {
+        hashItems.forEach((item) => {
+          appendConsole(`- ${item.nome}`, 'text-ide-text');
+        });
+      }
+
+      appendConsole('\n--- Lista no TreeSet (ordem alfabética) ---', 'text-ide-green', true);
+      if (treeItems.length === 0) {
+        appendConsole('(Nenhum participante cadastrado)', 'text-ide-muted');
+      } else {
+        treeItems.forEach((nome) => {
+          appendConsole(`- ${nome}`, 'text-ide-text');
+        });
+      }
+    }
+
+    function executarQuantidade() {
+      const qtd = participantesSet.size;
+      appendConsole(`Quantidade no HashSet: ${qtd}`, 'text-ide-accent', true);
+      appendConsole(`Quantidade no TreeSet: ${qtd}`, 'text-ide-green', true);
+    }
+
+    function encerrarSessao() {
+      programaEncerrado = true;
+      terminalInput.disabled = true;
+      document.getElementById('terminal-submit-btn').disabled = true;
+      restartBanner.classList.remove('hidden');
+      consoleStatusBadge.textContent = '■ Encerrado';
+      consoleStatusBadge.className = 'font-mono text-[11px] px-2 py-0.5 rounded bg-ide-red/15 text-ide-red border border-ide-red/30';
+    }
+
+    function reiniciarSessao(limparDados = false) {
+      if (limparDados) {
+        participantesSet.clear();
+        atualizarPaineisEstruturas();
+        document.querySelectorAll('.test-step-btn').forEach((btn) => {
+          btn.classList.remove('border-ide-green', 'bg-ide-green/5');
+          btn.classList.add('border-ide-border');
+        });
+        document.getElementById('norm-raw').textContent = '"..."';
+        document.getElementById('norm-clean').textContent = '"..."';
+        document.getElementById('norm-clean').className = 'text-ide-green font-semibold';
+      }
+
+      programaEncerrado = false;
+      terminalInput.disabled = false;
+      document.getElementById('terminal-submit-btn').disabled = false;
+      restartBanner.classList.add('hidden');
+      consoleStatusBadge.textContent = '● Em execução';
+      consoleStatusBadge.className = 'font-mono text-[11px] px-2 py-0.5 rounded bg-ide-green/15 text-ide-green border border-ide-green/30';
+
+      consoleOutput.innerHTML = '';
+      definirEstadoPrompt('MENU');
+      imprimirMenuConsole();
+      terminalInput.focus();
+    }
+
+    // Clique nos botões rápidos do menu
+    function selecionarOpcaoMenu(opcaoNum) {
+      if (programaEncerrado) return;
+      if (estadoAguardando !== 'MENU') {
+        definirEstadoPrompt('MENU');
+      }
+      processarOpcaoMenu(String(opcaoNum));
+      terminalInput.focus();
+    }
+
+    // Execução guiada dos 8 passos do teste obrigatório
+    function executarPassoTeste(passo) {
+      if (programaEncerrado) {
+        reiniciarSessao(false);
+      }
+      definirEstadoPrompt('MENU');
+
+      const btn = document.querySelector(`.test-step-btn[data-step="${passo}"]`);
+      if (btn) {
+        btn.classList.remove('border-ide-border');
+        btn.classList.add('border-ide-green', 'bg-ide-green/5');
+      }
+
+      switch (passo) {
+        case 1:
+          processarOpcaoMenu('1');
+          executarCadastro('Carlos Silva');
+          break;
+        case 2:
+          processarOpcaoMenu('1');
+          executarCadastro('Ana Souza');
+          break;
+        case 3:
+          processarOpcaoMenu('1');
+          executarCadastro('Bruno Lima');
+          break;
+        case 4:
+          processarOpcaoMenu('1');
+          executarCadastro('ANA SOUZA');
+          break;
+        case 5:
+          processarOpcaoMenu('2');
+          executarBusca('CARLOS SILVA');
+          break;
+        case 6:
+          processarOpcaoMenu('3');
+          executarRemocao('bruno lima');
+          break;
+        case 7:
+          processarOpcaoMenu('5');
+          break;
+        case 8:
+          processarOpcaoMenu('4');
+          break;
+      }
+    }
+
+    // Submissão do formulário do terminal
+    terminalForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (programaEncerrado) return;
+
+      const valor = terminalInput.value;
+      terminalInput.value = '';
+
+      if (estadoAguardando === 'MENU') {
+        processarOpcaoMenu(valor);
+      } else if (estadoAguardando === 'CADASTRO') {
+        executarCadastro(valor);
+      } else if (estadoAguardando === 'BUSCA') {
+        executarBusca(valor);
+      } else if (estadoAguardando === 'REMOCAO') {
+        executarRemocao(valor);
+      }
+    });
+
+    // Atualiza preview da normalização enquanto o usuário digita nomes
+    terminalInput.addEventListener('input', () => {
+      if (estadoAguardando !== 'MENU') {
+        atualizarIndicadorNormalizacao(terminalInput.value);
+      }
+    });
+
+    document.getElementById('btn-reset-all').addEventListener('click', () => {
+      reiniciarSessao(true);
+    });
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', () => {
+      renderJavaSource();
+      atualizarPaineisEstruturas();
+      imprimirMenuConsole();
+    });
+  </script>
+</body>
+</html>
